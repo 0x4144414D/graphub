@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GraphHub — Discrete Math, Uncut</title>
+  <style>
+    :root {
+      --bg-main: #0b0b0b;
+      --bg-elev: #151515;
+      --bg-card: #1b1b1b;
+      --bg-hover: #242424;
+      --border: #2b2b2b;
+      --text: #f3f3f3;
+      --muted: #9e9e9e;
+      --accent: #ff9000;
+      --accent-hover: #ffa726;
+      --danger: #e53935;
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    body.gate-open {
+      overflow: hidden;
+    }
+
+    /* Discrete Math Gate Modal */
+    .gate-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .gate-backdrop.hidden {
+      display: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .logo-main {
+      font-size: 28px;
+    }
+
+    .logo-badge {
+      background: var(--accent);
+      color: #000;
+      font-size: 24px;
+      padding: 1px 8px;
+      border-radius: 5px;
+    }
+
+    .gate-card h1 {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .gate-card p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .gate-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: #262626;
+      color: var(--text);
+      border: 1px solid #3a3a3a;
+    }
+
+    .btn-ghost:hover {
+      background: #323232;
+    }
+
+    .gate-error {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(229, 57, 53, 0.14);
+      border: 1px solid rgba(229, 57, 53, 0.45);
+      color: #ff8a80;
+      font-size: 13px;
+      display: none;
+    }
+
+    .gate-error.visible {
+      display: block;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #101010;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-bar {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toggle-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Graph Type Strip */
+    .category-strip {
+      background: #141414;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .cat-btn {
+      flex: 0 0 auto;
+      background: #202020;
+      color: #d6d6d6;
+      border: 1px solid #2e2e2e;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cat-btn:hover {
+      background: #2c2c2c;
+      color: #fff;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 20px 60px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .section-header span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    /* Video Card */
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-2px);
+      border-color: #444;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #090909;
+      overflow: hidden;
+    }
+
+    .thumb-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: filter 0.25s ease, transform 0.25s ease;
+    }
+
+    body.blur-enabled .thumb-svg {
+      filter: blur(11px) saturate(0.8);
+      transform: scale(1.06);
+    }
+
+    body.blur-enabled .video-card:hover .thumb-svg {
+      filter: blur(0px) saturate(1.1);
+      transform: scale(1.02);
+    }
+
+    .blur-hint {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    body.blur-enabled .blur-hint {
+      display: flex;
+    }
+
+    body.blur-enabled .video-card:hover .blur-hint {
+      opacity: 0;
+    }
+
+    .badge-hd {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--accent);
+      color: #000;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .card-body {
+      padding: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #888;
+    }
+
+    .rating {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Player Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .modal-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #050505;
+      overflow: hidden;
+    }
+
+    .player-stage-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .modal-stage .graph-edge {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .modal-stage .graph-node {
+      transition: fill 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .modal-stage .graph-edge.active-step {
+      stroke: var(--accent) !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 4px var(--accent));
+    }
+
+    .modal-stage .graph-node.active-step {
+      fill: var(--accent) !important;
+      filter: drop-shadow(0 0 4px var(--accent));
+    }
+
+    .player-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+      z-index: 2;
+    }
+
+    .player-play-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      min-width: 62px;
+      transition: background 0.15s ease;
+    }
+
+    .player-play-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .player-progress {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .player-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .player-time {
+      color: #e0e0e0;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+      text-align: right;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-info {
+      padding: 18px 20px;
+    }
+
+    .modal-info h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .modal-info p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: #242424;
+      color: var(--accent);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="blur-enabled gate-open">
+  <!-- Discrete Math Verification Gate -->
+  <div id="gateModal" class="gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="logo">
+        <span class="logo-main">Graph</span><span class="logo-badge">Hub</span>
+      </div>
+      <h1 id="gateTitle">Academic Verification Required</h1>
+      <p>Before entering, confirm whether you have passed <strong>Discrete Mathematics</strong> (induction, combinatorics, and graph theory without crying).</p>
+      <div class="gate-actions">
+        <button id="passBtn" class="btn btn-accent" type="button">Yes, I Passed</button>
+        <button id="failBtn" class="btn btn-ghost" type="button">No, Still Recovering</button>
+      </div>
+      <div id="gateError" class="gate-error" role="alert">
+        Access denied. Return when you can prove by strong induction that every planar graph is 5-colorable.
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-bar">
+      <a class="logo" href="#" onclick="resetFilters(event)">
+        <span class="logo-main">Graph</span><span class="logo-badge">Hub</span>
+      </a>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Search vertices, cycles, handshakes, flows..." aria-label="Search graphs" />
+        <button id="searchBtn" type="button">Search</button>
+      </div>
+      <div class="nav-controls">
+        <button id="blurToggle" class="toggle-pill active" type="button" title="Toggle thumbnail blur (hover card to peek)">
+          Blur Mode: ON
+        </button>
+        <button id="reverifyBtn" class="toggle-pill" type="button">
+          Re-check Exam
+        </button>
+      </div>
+    </div>
+
+    <nav class="category-strip" aria-label="Graph categories">
+      <div id="categoryBar" class="category-inner"></div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="section-header">
+      <h2 id="sectionTitle">Trending Theorems</h2>
+      <span id="resultCount">0 videos</span>
+    </div>
+    <div id="videoGrid" class="grid"></div>
+  </main>
+
+  <div id="playerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-stage">
+        <div id="modalSvg" class="player-stage-svg"></div>
+        <button id="closeModal" class="modal-close" type="button" aria-label="Close preview">&times;</button>
+        <div class="player-controls">
+          <button id="playerPlayBtn" class="player-play-btn" type="button" aria-label="Toggle playback">Pause</button>
+          <div id="playerProgress" class="player-progress" role="slider" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="playerProgressFill" class="player-progress-fill"></div>
+          </div>
+          <span id="playerTime" class="player-time">00:00 / 00:00</span>
+        </div>
+      </div>
+      <div class="modal-info">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+        <div id="modalTags" class="tag-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      "All",
+      "Bipartite",
+      "Regular",
+      "Complete",
+      "Planar",
+      "Trees",
+      "DAGs",
+      "Eulerian",
+      "Hamiltonian"
+    ];
+
+    const VIDEOS = [
+      {
+        id: 1,
+        title: "K3,3 Gets Tightly Embedded — Zero Crossings Attempted (GONE PLANAR)",
+        desc: "Two disjoint vertex sets try to connect every pair without intersecting. Kuratowski watches from the corner.",
+        category: "Bipartite",
+        quality: "4K",
+        duration: "14:22",
+        views: "1.8M views",
+        rating: "99%",
+        pattern: "bipartite",
+        tags: ["Bipartite", "K3,3", "Non-Planar"]
+      },
+      {
+        id: 2,
+        title: "Petersen Graph 3-Regular Action — Every Vertex Has Exact Same Degree",
+        desc: "Ten vertices, fifteen edges, girth five, and zero Hamiltonian cycles. Pure symmetry for connoisseurs.",
+        category: "Regular",
+        quality: "HD",
+        duration: "09:48",
+        views: "942K views",
+        rating: "97%",
+        pattern: "petersen",
+        tags: ["Regular", "Cubic", "Girth 5"]
+      },
+      {
+        id: 3,
+        title: "Complete Graph K6 Uncensored — All-to-All Edge Density",
+        desc: "Every vertex touches every other vertex with n(n-1)/2 edges. Maximum clique energy.",
+        category: "Complete",
+        quality: "4K",
+        duration: "21:05",
+        views: "3.1M views",
+        rating: "98%",
+        pattern: "complete",
+        tags: ["Complete", "Clique", "Dense"]
+      },
+      {
+        id: 4,
+        title: "Cube Graph Q3 Projection — Clean Faces, Euler Formula Verified",
+        desc: "V - E + F = 2 in high definition. Watch eight corners fold cleanly onto the plane.",
+        category: "Planar",
+        quality: "HD",
+        duration: "11:17",
+        views: "615K views",
+        rating: "95%",
+        pattern: "cube",
+        tags: ["Planar", "Hypercube", "Euler"]
+      },
+      {
+        id: 5,
+        title: "Spanning Tree Prim & Kruskal Tag-Team — No Cycles Allowed",
+        desc: "Minimum weight edges strip away redundancy until only n-1 faithful connections remain.",
+        category: "Trees",
+        quality: "4K",
+        duration: "18:34",
+        views: "1.2M views",
+        rating: "96%",
+        pattern: "tree",
+        tags: ["Trees", "MST", "Acyclic"]
+      },
+      {
+        id: 6,
+        title: "Directed Acyclic Pipeline — Topological Sort With Zero Loops",
+        desc: "Strict precedence arrows flow one way only. Deadlocks strictly banned on set.",
+        category: "DAGs",
+        quality: "HD",
+        duration: "07:59",
+        views: "410K views",
+        rating: "94%",
+        pattern: "dag",
+        tags: ["DAGs", "Topological", "Directed"]
+      },
+      {
+        id: 7,
+        title: "Seven Bridges of Königsberg Revival — Odd Degrees Exposed",
+        desc: "Euler walks in and ruins everyone's commute in one single-stroke tour.",
+        category: "Eulerian",
+        quality: "4K",
+        duration: "12:41",
+        views: "2.4M views",
+        rating: "99%",
+        pattern: "euler",
+        tags: ["Eulerian", "History", "Degrees"]
+      },
+      {
+        id: 8,
+        title: "Dodecahedron Perimeter Tour — Visiting Every Node Once",
+        desc: "A slow, dramatic Hamiltonian cycle through twenty vertices without repeating a single stop.",
+        category: "Hamiltonian",
+        quality: "HD",
+        duration: "16:12",
+        views: "788K views",
+        rating: "93%",
+        pattern: "cycle",
+        tags: ["Hamiltonian", "Cycle", "Polytope"]
+      },
+      {
+        id: 9,
+        title: "Hall's Marriage Theorem Uncut — Perfect Matching Without Heartbreak",
+        desc: "Every subset of left vertices opens up to at least as many partners on the right. Zero lonely nodes left behind.",
+        category: "Bipartite",
+        quality: "4K",
+        duration: "15:10",
+        views: "1.5M views",
+        rating: "98%",
+        pattern: "matching",
+        tags: ["Bipartite", "Matching", "Hall"]
+      },
+      {
+        id: 10,
+        title: "K5 Refuses to Lie Flat — Kuratowski's Forbidden Minor Caught Live",
+        desc: "Five vertices demand all ten connections, and at least one crossing always sneaks onto the plane.",
+        category: "Complete",
+        quality: "HD",
+        duration: "08:45",
+        views: "890K views",
+        rating: "96%",
+        pattern: "k5",
+        tags: ["Complete", "K5", "Non-Planar"]
+      },
+      {
+        id: 11,
+        title: "4-Coloring Map Tantrum — Adjacent Regions Barely Staying Distinct",
+        desc: "A chromatic wheel with χ = 4 proves that three colors just are not enough when the center watches everyone.",
+        category: "Planar",
+        quality: "4K",
+        duration: "19:27",
+        views: "2.1M views",
+        rating: "97%",
+        pattern: "coloring",
+        tags: ["Planar", "Chromatic", "4-Color"]
+      },
+      {
+        id: 12,
+        title: "Max-Flow Min-Cut Bottleneck — Ford-Fulkerson Pushes Until Saturated",
+        desc: "Directed capacity pipes surge from source to sink until the narrowest cut slams the valve shut.",
+        category: "DAGs",
+        quality: "4K",
+        duration: "23:14",
+        views: "1.9M views",
+        rating: "99%",
+        pattern: "flow",
+        tags: ["DAGs", "Flow", "Network"]
+      },
+      {
+        id: 13,
+        title: "AVL Tree Double Rotation — Self-Balancing Under Heavy Insertion",
+        desc: "Whenever a subtree tilts by two, a ruthless left-right rotation restores O(log n) harmony.",
+        category: "Trees",
+        quality: "HD",
+        duration: "13:08",
+        views: "1.1M views",
+        rating: "95%",
+        pattern: "avl",
+        tags: ["Trees", "AVL", "Balanced"]
+      },
+      {
+        id: 14,
+        title: "Octahedron 4-Regular Showcase — Six Vertices, Every Degree Locked at Four",
+        desc: "Two nested triangles twist into twelve planar edges where no vertex ever falls below degree four.",
+        category: "Regular",
+        quality: "HD",
+        duration: "10:33",
+        views: "530K views",
+        rating: "94%",
+        pattern: "octahedron",
+        tags: ["Regular", "4-Regular", "Octahedron"]
+      },
+      {
+        id: 15,
+        title: "Traveling Salesman Greedy Regret — NP-Hard Cycle in Real Time",
+        desc: "Six cities, fifteen tempting shortcuts, and one hauntingly tight Hamiltonian tour begging to be optimal.",
+        category: "Hamiltonian",
+        quality: "4K",
+        duration: "26:40",
+        views: "2.7M views",
+        rating: "98%",
+        pattern: "tsp",
+        tags: ["Hamiltonian", "TSP", "NP-Hard"]
+      },
+      {
+        id: 16,
+        title: "Hierholzer's Circuit Stitch — Merging Sub-Cycles Into One Seamless Tour",
+        desc: "Every single vertex sports an even degree as four triangles fuse effortlessly into one continuous Eulerian loop.",
+        category: "Eulerian",
+        quality: "HD",
+        duration: "11:52",
+        views: "675K views",
+        rating: "96%",
+        pattern: "hierholzer",
+        tags: ["Eulerian", "Circuit", "Even Degree"]
+      }
+    ];
+
+    const VERIFIED_KEY = "graphhub_verified";
+    const GATE_ERRORS = [
+      "Access denied. Return when you can prove by strong induction that every planar graph is 5-colorable.",
+      "Nice try. First explain why K3,3 refuses to be planar without whispering 'vibes'.",
+      "Verification failed. The pigeonhole principle says at least two of your excuses belong in the same lecture.",
+      "Still locked. Go draw seven bridges on a napkin and come back once the degrees turn even."
+    ];
+
+    let activeCategory = "All";
+    let searchQuery = "";
+    let blurEnabled = true;
+    let svgIdCounter = 0;
+    let gateErrorIndex = 0;
+
+    let playerTimer = null;
+    let playerProgressPct = 0;
+    let playerPlaying = false;
+    let activeVideoDurationSec = 600;
+
+    const gateModal = document.getElementById("gateModal");
+    const gateError = document.getElementById("gateError");
+    const categoryBar = document.getElementById("categoryBar");
+    const videoGrid = document.getElementById("videoGrid");
+    const sectionTitle = document.getElementById("sectionTitle");
+    const resultCount = document.getElementById("resultCount");
+    const searchInput = document.getElementById("searchInput");
+    const blurToggle = document.getElementById("blurToggle");
+    const playerModal = document.getElementById("playerModal");
+    const playerPlayBtn = document.getElementById("playerPlayBtn");
+    const playerProgress = document.getElementById("playerProgress");
+    const playerProgressFill = document.getElementById("playerProgressFill");
+    const playerTime = document.getElementById("playerTime");
+
+    function setGateOpen(open) {
+      gateModal.classList.toggle("hidden", !open);
+      document.body.classList.toggle("gate-open", open);
+    }
+
+    function readVerifiedFlag() {
+      try {
+        return sessionStorage.getItem(VERIFIED_KEY) === "1";
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function writeVerifiedFlag(verified) {
+      try {
+        if (verified) {
+          sessionStorage.setItem(VERIFIED_KEY, "1");
+        } else {
+          sessionStorage.removeItem(VERIFIED_KEY);
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    function directedLine(x1, y1, x2, y2, r, color, width, arrowId) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const ex = x2 - (dx / len) * r;
+      const ey = y2 - (dy / len) * r;
+      return `<line class="graph-edge" x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="${width}" marker-end="url(#${arrowId})"/>`;
+    }
+
+    function renderGraphSvg(pattern) {
+      const uid = ++svgIdCounter;
+      const gridId = `grid-${uid}`;
+      const arrowId = `arrow-${uid}`;
+      const stroke = "#ff9000";
+      const edge = "#6e6e6e";
+      const node = "#ffffff";
+
+      let defsExtra = "";
+      let body = "";
+
+      if (pattern === "bipartite") {
+        const left = [40, 90, 140];
+        const right = [40, 90, 140];
+        for (const y1 of left) {
+          for (const y2 of right) {
+            body += `<line class="graph-edge" x1="95" y1="${y1}" x2="225" y2="${y2}" stroke="${edge}" stroke-width="1.8" opacity="0.85"/>`;
+          }
+        }
+        for (const y of left) body += `<circle class="graph-node" cx="95" cy="${y}" r="8" fill="${stroke}"/>`;
+        for (const y of right) body += `<circle class="graph-node" cx="225" cy="${y}" r="8" fill="${node}"/>`;
+      } else if (pattern === "petersen") {
+        const outer = [];
+        const inner = [];
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          outer.push([160 + Math.cos(a) * 68, 92 + Math.sin(a) * 68]);
+          inner.push([160 + Math.cos(a) * 30, 92 + Math.sin(a) * 30]);
+        }
+        for (let i = 0; i < 5; i++) {
+          const n = (i + 1) % 5;
+          const s = (i + 2) % 5;
+          body += `<line class="graph-edge" x1="${outer[i][0].toFixed(1)}" y1="${outer[i][1].toFixed(1)}" x2="${outer[n][0].toFixed(1)}" y2="${outer[n][1].toFixed(1)}" stroke="${edge}" stroke-width="2"/>`;
+          body += `<line class="graph-edge" x1="${inner[i][0].toFixed(1)}" y1="${inner[i][1].toFixed(1)}" x2="${inner[s][0].toFixed(1)}" y2="${inner[s][1].toFixed(1)}" stroke="${stroke}" stroke-width="2"/>`;
+          body += `<line class="graph-edge" x1="${outer[i][0].toFixed(1)}" y1="${outer[i][1].toFixed(1)}" x2="${inner[i][0].toFixed(1)}" y2="${inner[i][1].toFixed(1)}" stroke="${edge}" stroke-width="1.8"/>`;
+        }
+        for (const [x, y] of outer) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${node}"/>`;
+        for (const [x, y] of inner) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${stroke}"/>`;
+      } else if (pattern === "complete") {
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI * 2) / 6 - Math.PI / 2;
+          pts.push([160 + Math.cos(a) * 66, 90 + Math.sin(a) * 66]);
+        }
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            body += `<line class="graph-edge" x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="${edge}" stroke-width="1.6"/>`;
+          }
+        }
+        for (const [x, y] of pts) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${stroke}"/>`;
+      } else if (pattern === "cube") {
+        const outer = [[88, 28], [232, 28], [232, 152], [88, 152]];
+        const inner = [[126, 60], [194, 60], [194, 120], [126, 120]];
+        for (let i = 0; i < 4; i++) {
+          const n = (i + 1) % 4;
+          body += `<line class="graph-edge" x1="${outer[i][0]}" y1="${outer[i][1]}" x2="${outer[n][0]}" y2="${outer[n][1]}" stroke="${edge}" stroke-width="2.2"/>`;
+          body += `<line class="graph-edge" x1="${inner[i][0]}" y1="${inner[i][1]}" x2="${inner[n][0]}" y2="${inner[n][1]}" stroke="${stroke}" stroke-width="2.2"/>`;
+          body += `<line class="graph-edge" x1="${outer[i][0]}" y1="${outer[i][1]}" x2="${inner[i][0]}" y2="${inner[i][1]}" stroke="${edge}" stroke-width="2"/>`;
+        }
+        for (const [x, y] of outer) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="7" fill="${node}"/>`;
+        for (const [x, y] of inner) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="7" fill="${stroke}"/>`;
+      } else if (pattern === "tree") {
+        const nodes = [
+          [160, 34], [95, 88], [225, 88],
+          [56, 144], [134, 144], [190, 144], [264, 144]
+        ];
+        const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]];
+        for (const [a, b] of edges) {
+          body += `<line class="graph-edge" x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" stroke="${stroke}" stroke-width="2.6"/>`;
+        }
+        for (const [x, y] of nodes) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="7.5" fill="${node}"/>`;
+      } else if (pattern === "dag") {
+        defsExtra = `<marker id="${arrowId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${stroke}"/></marker>`;
+        const nodes = [[54, 90], [130, 44], [130, 136], [206, 90], [268, 90]];
+        const edges = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [3, 4]];
+        for (const [a, b] of edges) {
+          body += directedLine(nodes[a][0], nodes[a][1], nodes[b][0], nodes[b][1], 10, stroke, 2.2, arrowId);
+        }
+        for (const [x, y] of nodes) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="8" fill="${node}"/>`;
+      } else if (pattern === "euler") {
+        // Königsberg multigraph: 4 vertices (degrees 5, 3, 3, 3), 7 bridges
+        const A = [160, 90];
+        const B = [160, 32];
+        const C = [160, 148];
+        const D = [246, 90];
+        const bridges = [
+          `M ${A[0]} ${A[1]} Q 126 61 ${B[0]} ${B[1]}`,
+          `M ${A[0]} ${A[1]} Q 194 61 ${B[0]} ${B[1]}`,
+          `M ${A[0]} ${A[1]} Q 126 119 ${C[0]} ${C[1]}`,
+          `M ${A[0]} ${A[1]} Q 194 119 ${C[0]} ${C[1]}`,
+          `M ${A[0]} ${A[1]} L ${D[0]} ${D[1]}`,
+          `M ${B[0]} ${B[1]} Q 222 40 ${D[0]} ${D[1]}`,
+          `M ${C[0]} ${C[1]} Q 222 140 ${D[0]} ${D[1]}`
+        ];
+        body += `<ellipse cx="102" cy="90" rx="22" ry="12" fill="none" stroke="#2c2c2c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+        for (const d of bridges) {
+          body += `<path class="graph-edge" d="${d}" fill="none" stroke="${stroke}" stroke-width="2.2"/>`;
+        }
+        for (const [x, y] of [A, B, C, D]) {
+          body += `<circle class="graph-node" cx="${x}" cy="${y}" r="8.5" fill="${node}"/>`;
+        }
+      } else if (pattern === "cycle") {
+        // Dodecahedron Schlegel diagram (20 vertices, 30 edges) with highlighted Hamiltonian cycle
+        const o = [];
+        const mo = [];
+        const mi = [];
+        const inn = [];
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          const b = a + Math.PI / 5;
+          o.push([160 + Math.cos(a) * 72, 92 + Math.sin(a) * 72]);
+          mo.push([160 + Math.cos(a) * 50, 92 + Math.sin(a) * 50]);
+          mi.push([160 + Math.cos(b) * 36, 92 + Math.sin(b) * 36]);
+          inn.push([160 + Math.cos(b) * 18, 92 + Math.sin(b) * 18]);
+        }
+        const hamPairs = new Set([
+          "o0-o1", "o1-o2", "o2-o3", "o3-o4", "o4-mo4",
+          "mo4-mi3", "mi3-mo3", "mo3-mi2", "mi2-mo2", "mo2-mi1",
+          "mi1-mo1", "mo1-mi0", "mi0-in0", "in0-in1", "in1-in2",
+          "in2-in3", "in3-in4", "in4-mi4", "mi4-mo0", "mo0-o0"
+        ]);
+        const drawEdge = (k1, p1, k2, p2) => {
+          const isHam = hamPairs.has(`${k1}-${k2}`) || hamPairs.has(`${k2}-${k1}`);
+          body += `<line class="graph-edge" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${isHam ? stroke : edge}" stroke-width="${isHam ? 2.4 : 1.3}" opacity="${isHam ? 1 : 0.65}"/>`;
+        };
+        for (let i = 0; i < 5; i++) {
+          const n = (i + 1) % 5;
+          const p = (i + 4) % 5;
+          drawEdge(`o${i}`, o[i], `o${n}`, o[n]);
+          drawEdge(`o${i}`, o[i], `mo${i}`, mo[i]);
+          drawEdge(`mo${i}`, mo[i], `mi${i}`, mi[i]);
+          drawEdge(`mo${i}`, mo[i], `mi${p}`, mi[p]);
+          drawEdge(`mi${i}`, mi[i], `in${i}`, inn[i]);
+          drawEdge(`in${i}`, inn[i], `in${n}`, inn[n]);
+        }
+        for (const [x, y] of [...o, ...mo, ...mi, ...inn]) {
+          body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${node}"/>`;
+        }
+      } else if (pattern === "matching") {
+        // Bipartite perfect matching (3 disjoint edges highlighted)
+        const left = [40, 90, 140];
+        const right = [40, 90, 140];
+        const candidates = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 1], [2, 2]];
+        const matched = new Set(["0-1", "1-0", "2-2"]);
+        for (const [i, j] of candidates) {
+          const isMatch = matched.has(`${i}-${j}`);
+          body += `<line class="graph-edge" x1="95" y1="${left[i]}" x2="225" y2="${right[j]}" stroke="${isMatch ? stroke : edge}" stroke-width="${isMatch ? 3.2 : 1.4}" opacity="${isMatch ? 1 : 0.55}"${isMatch ? "" : ' stroke-dasharray="4 3"'}/>`;
+        }
+        for (const y of left) body += `<circle class="graph-node" cx="95" cy="${y}" r="8" fill="${stroke}"/>`;
+        for (const y of right) body += `<circle class="graph-node" cx="225" cy="${y}" r="8" fill="${node}"/>`;
+      } else if (pattern === "k5") {
+        // Complete graph K5 (5 vertices, 10 edges)
+        const pts = [];
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          pts.push([160 + Math.cos(a) * 66, 94 + Math.sin(a) * 66]);
+        }
+        for (let i = 0; i < 5; i++) {
+          for (let j = i + 1; j < 5; j++) {
+            const isStar = (j - i === 2 || j - i === 3);
+            body += `<line class="graph-edge" x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="${isStar ? stroke : edge}" stroke-width="${isStar ? 2.1 : 1.9}"/>`;
+          }
+        }
+        for (const [x, y] of pts) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${node}"/>`;
+      } else if (pattern === "coloring") {
+        // Wheel graph W5: chromatic number 4, proper 4-coloring
+        const center = [160, 92];
+        const ring = [];
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          ring.push([160 + Math.cos(a) * 64, 92 + Math.sin(a) * 64]);
+        }
+        const colors = ["#4fc3f7", "#81c784", "#4fc3f7", "#81c784", "#e57373"];
+        for (let i = 0; i < 5; i++) {
+          const n = (i + 1) % 5;
+          body += `<line class="graph-edge" x1="${ring[i][0].toFixed(1)}" y1="${ring[i][1].toFixed(1)}" x2="${ring[n][0].toFixed(1)}" y2="${ring[n][1].toFixed(1)}" stroke="${edge}" stroke-width="2.1"/>`;
+          body += `<line class="graph-edge" x1="${center[0]}" y1="${center[1]}" x2="${ring[i][0].toFixed(1)}" y2="${ring[i][1].toFixed(1)}" stroke="${edge}" stroke-width="1.9"/>`;
+        }
+        body += `<circle class="graph-node" cx="${center[0]}" cy="${center[1]}" r="9.5" fill="${stroke}"/>`;
+        for (let i = 0; i < 5; i++) {
+          body += `<circle class="graph-node" cx="${ring[i][0].toFixed(1)}" cy="${ring[i][1].toFixed(1)}" r="9" fill="${colors[i]}"/>`;
+        }
+      } else if (pattern === "flow") {
+        // Max-flow min-cut directed network
+        defsExtra = `<marker id="${arrowId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${stroke}"/></marker>`;
+        const nodes = [
+          [48, 90], [124, 42], [124, 138],
+          [198, 42], [198, 138], [272, 90]
+        ];
+        const edges = [
+          [0, 1, 2.8], [0, 2, 2.0], [1, 2, 1.5],
+          [1, 3, 2.4], [2, 4, 2.4], [3, 4, 1.5],
+          [3, 5, 2.8], [4, 5, 2.0]
+        ];
+        body += `<line x1="161" y1="18" x2="161" y2="162" stroke="#e53935" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>`;
+        for (const [a, b, w] of edges) {
+          body += directedLine(nodes[a][0], nodes[a][1], nodes[b][0], nodes[b][1], 10, stroke, w, arrowId);
+        }
+        nodes.forEach(([x, y], idx) => {
+          const fill = idx === 0 || idx === 5 ? stroke : node;
+          body += `<circle class="graph-node" cx="${x}" cy="${y}" r="8" fill="${fill}"/>`;
+        });
+      } else if (pattern === "avl") {
+        // Balanced AVL tree (7 nodes, height 3)
+        const nodes = [
+          [160, 34], [96, 84], [224, 84],
+          [58, 138], [134, 138], [186, 138], [262, 138]
+        ];
+        const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]];
+        body += `<path d="M 118 46 Q 160 12 202 46" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>`;
+        for (const [a, b] of edges) {
+          body += `<line class="graph-edge" x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" stroke="${edge}" stroke-width="2.4"/>`;
+        }
+        nodes.forEach(([x, y], idx) => {
+          body += `<circle class="graph-node" cx="${x}" cy="${y}" r="${idx === 0 ? 9.5 : 7.5}" fill="${idx === 0 ? stroke : node}"/>`;
+        });
+      } else if (pattern === "octahedron") {
+        // Octahedron: 6 vertices, 12 edges, strictly 4-regular and planar
+        const outer = [];
+        const inner = [];
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+          const b = a + Math.PI;
+          outer.push([160 + Math.cos(a) * 68, 94 + Math.sin(a) * 68]);
+          inner.push([160 + Math.cos(b) * 28, 94 + Math.sin(b) * 28]);
+        }
+        for (let i = 0; i < 3; i++) {
+          const n = (i + 1) % 3;
+          body += `<line class="graph-edge" x1="${outer[i][0].toFixed(1)}" y1="${outer[i][1].toFixed(1)}" x2="${outer[n][0].toFixed(1)}" y2="${outer[n][1].toFixed(1)}" stroke="${edge}" stroke-width="2.2"/>`;
+          body += `<line class="graph-edge" x1="${inner[i][0].toFixed(1)}" y1="${inner[i][1].toFixed(1)}" x2="${inner[n][0].toFixed(1)}" y2="${inner[n][1].toFixed(1)}" stroke="${stroke}" stroke-width="2.2"/>`;
+          for (let j = 0; j < 3; j++) {
+            if (j !== i) {
+              body += `<line class="graph-edge" x1="${outer[i][0].toFixed(1)}" y1="${outer[i][1].toFixed(1)}" x2="${inner[j][0].toFixed(1)}" y2="${inner[j][1].toFixed(1)}" stroke="${edge}" stroke-width="1.8"/>`;
+            }
+          }
+        }
+        for (const [x, y] of outer) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${node}"/>`;
+        for (const [x, y] of inner) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${stroke}"/>`;
+      } else if (pattern === "tsp") {
+        // Complete graph K6 with highlighted TSP Hamiltonian tour
+        const pts = [[62, 62], [136, 36], [244, 52], [260, 126], [176, 148], [86, 134]];
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            body += `<line class="graph-edge" x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[j][0]}" y2="${pts[j][1]}" stroke="${edge}" stroke-width="1.1" opacity="0.45"/>`;
+          }
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const n = (i + 1) % pts.length;
+          body += `<line class="graph-edge" x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[n][0]}" y2="${pts[n][1]}" stroke="${stroke}" stroke-width="2.8"/>`;
+        }
+        for (const [x, y] of pts) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="7" fill="${node}"/>`;
+      } else if (pattern === "hierholzer") {
+        // 4 triangles joined at center vertex A (degree 8, all others degree 2 — all even!)
+        const A = [160, 90];
+        const cycles = [
+          { pts: [A, [82, 50], [82, 130]], color: stroke },
+          { pts: [A, [238, 50], [238, 130]], color: "#bdbdbd" },
+          { pts: [A, [126, 32], [194, 32]], color: stroke },
+          { pts: [A, [126, 148], [194, 148]], color: "#bdbdbd" }
+        ];
+        for (const c of cycles) {
+          for (let i = 0; i < 3; i++) {
+            const p1 = c.pts[i];
+            const p2 = c.pts[(i + 1) % 3];
+            body += `<line class="graph-edge" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${c.color}" stroke-width="2.3"/>`;
+          }
+        }
+        for (const c of cycles) {
+          for (let i = 1; i < 3; i++) {
+            body += `<circle class="graph-node" cx="${c.pts[i][0]}" cy="${c.pts[i][1]}" r="6.5" fill="${node}"/>`;
+          }
+        }
+        body += `<circle class="graph-node" cx="${A[0]}" cy="${A[1]}" r="9" fill="${stroke}"/>`;
+      }
+
+      return `
+        <svg class="thumb-svg" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="${gridId}" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1c1c1c" stroke-width="1"/>
+            </pattern>
+            ${defsExtra}
+          </defs>
+          <rect width="320" height="180" fill="#101010"/>
+          <rect width="320" height="180" fill="url(#${gridId})"/>
+          ${body}
+        </svg>
+      `;
+    }
+
+    function parseDurationSec(durationStr) {
+      const parts = durationStr.split(":").map(Number);
+      if (parts.length !== 2 || parts.some(Number.isNaN)) return 600;
+      return parts[0] * 60 + parts[1];
+    }
+
+    function formatTime(sec) {
+      const clamped = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(clamped / 60)).padStart(2, "0");
+      const s = String(clamped % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function syncPlayerVisuals() {
+      const pct = Math.max(0, Math.min(100, playerProgressPct));
+      playerProgressFill.style.width = `${pct.toFixed(2)}%`;
+      playerProgress.setAttribute("aria-valuenow", String(Math.round(pct)));
+      const currentSec = (pct / 100) * activeVideoDurationSec;
+      playerTime.textContent = `${formatTime(currentSec)} / ${formatTime(activeVideoDurationSec)}`;
+
+      const stage = document.getElementById("modalSvg");
+      const edges = stage.querySelectorAll(".graph-edge");
+      const nodes = stage.querySelectorAll(".graph-node");
+
+      if (edges.length > 0) {
+        const activeEdgeIdx = Math.floor((pct / 100) * edges.length) % edges.length;
+        edges.forEach((el, idx) => {
+          el.classList.toggle("active-step", idx === activeEdgeIdx || idx === (activeEdgeIdx + 1) % edges.length);
+        });
+      }
+      if (nodes.length > 0) {
+        const activeNodeIdx = Math.floor((pct / 100) * nodes.length) % nodes.length;
+        nodes.forEach((el, idx) => {
+          el.classList.toggle("active-step", idx === activeNodeIdx);
+        });
+      }
+    }
+
+    function stopPlayerTimer() {
+      if (playerTimer !== null) {
+        clearInterval(playerTimer);
+        playerTimer = null;
+      }
+    }
+
+    function startPlayerTimer() {
+      stopPlayerTimer();
+      playerPlaying = true;
+      playerPlayBtn.textContent = "Pause";
+      // 0 -> 100% in ~10 seconds (120ms ticks => +1.2% per tick)
+      playerTimer = setInterval(() => {
+        playerProgressPct += 1.2;
+        if (playerProgressPct >= 100) {
+          playerProgressPct = 0;
+        }
+        syncPlayerVisuals();
+      }, 120);
+    }
+
+    function pausePlayer() {
+      stopPlayerTimer();
+      playerPlaying = false;
+      playerPlayBtn.textContent = "Play";
+    }
+
+    function closePlayer() {
+      stopPlayerTimer();
+      playerPlaying = false;
+      playerPlayBtn.textContent = "Play";
+      playerModal.classList.remove("open");
+    }
+
+    function renderCategories() {
+      categoryBar.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderCategories();
+          renderVideos();
+        });
+        categoryBar.appendChild(btn);
+      });
+    }
+
+    function renderVideos() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = VIDEOS.filter((v) => {
+        const matchesCat = activeCategory === "All" || v.category === activeCategory;
+        const matchesQuery =
+          !q ||
+          v.title.toLowerCase().includes(q) ||
+          v.desc.toLowerCase().includes(q) ||
+          v.tags.some((t) => t.toLowerCase().includes(q));
+        return matchesCat && matchesQuery;
+      });
+
+      sectionTitle.textContent = activeCategory === "All" ? "Trending Theorems" : `${activeCategory} Graphs`;
+      resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "video" : "videos"}`;
+
+      videoGrid.innerHTML = "";
+      filtered.forEach((v) => {
+        const card = document.createElement("article");
+        card.className = "video-card";
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            ${renderGraphSvg(v.pattern)}
+            <div class="blur-hint">Hover to Unblur</div>
+            <span class="badge-hd">${v.quality}</span>
+            <span class="duration">${v.duration}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${v.title}</div>
+            <div class="card-desc">${v.desc}</div>
+            <div class="card-meta">
+              <span>${v.views}</span>
+              <span class="rating">${v.rating} Liked</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => openPlayer(v));
+        videoGrid.appendChild(card);
+      });
+    }
+
+    function openPlayer(video) {
+      document.getElementById("modalSvg").innerHTML = renderGraphSvg(video.pattern);
+      document.getElementById("modalTitle").textContent = video.title;
+      document.getElementById("modalDesc").textContent = video.desc;
+      const tagRow = document.getElementById("modalTags");
+      tagRow.innerHTML = video.tags.map((t) => `<span class="tag">#${t}</span>`).join("");
+      activeVideoDurationSec = parseDurationSec(video.duration);
+      playerProgressPct = 0;
+      playerModal.classList.add("open");
+      syncPlayerVisuals();
+      startPlayerTimer();
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      activeCategory = "All";
+      searchQuery = "";
+      searchInput.value = "";
+      renderCategories();
+      renderVideos();
+    }
+
+    document.getElementById("passBtn").addEventListener("click", () => {
+      writeVerifiedFlag(true);
+      gateError.classList.remove("visible");
+      setGateOpen(false);
+    });
+
+    document.getElementById("failBtn").addEventListener("click", () => {
+      gateError.textContent = GATE_ERRORS[gateErrorIndex % GATE_ERRORS.length];
+      gateErrorIndex += 1;
+      gateError.classList.add("visible");
+    });
+
+    document.getElementById("reverifyBtn").addEventListener("click", () => {
+      writeVerifiedFlag(false);
+      gateError.classList.remove("visible");
+      gateErrorIndex = 0;
+      closePlayer();
+      setGateOpen(true);
+    });
+
+    blurToggle.addEventListener("click", () => {
+      blurEnabled = !blurEnabled;
+      document.body.classList.toggle("blur-enabled", blurEnabled);
+      blurToggle.classList.toggle("active", blurEnabled);
+      blurToggle.textContent = `Blur Mode: ${blurEnabled ? "ON" : "OFF"}`;
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      searchQuery = searchInput.value;
+      renderVideos();
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        searchQuery = searchInput.value;
+        renderVideos();
+      }
+    });
+
+    playerPlayBtn.addEventListener("click", () => {
+      if (playerPlaying) {
+        pausePlayer();
+      } else {
+        if (playerProgressPct >= 100) playerProgressPct = 0;
+        startPlayerTimer();
+      }
+    });
+
+    playerProgress.addEventListener("click", (e) => {
+      const rect = playerProgress.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1)));
+      playerProgressPct = ratio * 100;
+      syncPlayerVisuals();
+    });
+
+    document.getElementById("closeModal").addEventListener("click", closePlayer);
+
+    playerModal.addEventListener("click", (e) => {
+      if (e.target === playerModal) closePlayer();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && playerModal.classList.contains("open")) {
+        closePlayer();
+      }
+    });
+
+    if (readVerifiedFlag()) {
+      setGateOpen(false);
+    } else {
+      setGateOpen(true);
+    }
+
+    renderCategories();
+    renderVideos();
+  </script>
+</body>
+</html>
