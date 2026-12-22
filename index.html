@@ -660,7 +660,9 @@
       "Trees",
       "DAGs",
       "Eulerian",
-      "Hamiltonian"
+      "Hamiltonian",
+      "Integral",
+      "Cospectral"
     ];
 
     const VIDEOS = [
@@ -855,6 +857,54 @@
         rating: "96%",
         pattern: "hierholzer",
         tags: ["Eulerian", "Circuit", "Even Degree"]
+      },
+      {
+        id: 17,
+        title: "Triangular Prism K3 □ K2 — Pure Integer Spectrum {3, 1, 0², -2²}",
+        desc: "Not a single square root in sight. Two coupled triangles keep every adjacency eigenvalue strictly in Z.",
+        category: "Integral",
+        quality: "4K",
+        duration: "14:05",
+        views: "1.3M views",
+        rating: "98%",
+        pattern: "prism",
+        tags: ["Integral", "Prism", "Spectrum"]
+      },
+      {
+        id: 18,
+        title: "Hexagon C6 Goes All-Integer — The Largest Integral Cycle Ever Filmed",
+        desc: "Every 2cos(2πk/6) lands cleanly on {2, 1, 1, -1, -1, -2}. C5 and C7 left crying in irrational territory.",
+        category: "Integral",
+        quality: "HD",
+        duration: "09:18",
+        views: "760K views",
+        rating: "96%",
+        pattern: "c6_integral",
+        tags: ["Integral", "C6", "Eigenvalues"]
+      },
+      {
+        id: 19,
+        title: "Saltire Pair Unmasked — K1,4 vs C4 ∪ K1 Share {2, 0³, -2} Identically",
+        desc: "One is a connected 4-star, the other is a square with a lonely isolate—yet their characteristic polynomials are twins.",
+        category: "Cospectral",
+        quality: "4K",
+        duration: "17:42",
+        views: "2.2M views",
+        rating: "99%",
+        pattern: "cospectral_saltire",
+        tags: ["Cospectral", "Saltire", "Isospectral"]
+      },
+      {
+        id: 20,
+        title: "Collatz–Sinogowitz 8-Vertex Trees — Double Star Meets Tailed Star",
+        desc: "The smallest pair of non-isomorphic cospectral trees: different degree sequences, identical λ⁴(λ⁴ - 7λ² + 9) spectrum.",
+        category: "Cospectral",
+        quality: "4K",
+        duration: "20:16",
+        views: "1.6M views",
+        rating: "97%",
+        pattern: "cospectral_trees",
+        tags: ["Cospectral", "Trees", "Schwenk"]
       }
     ];
 
@@ -1198,6 +1248,79 @@
           }
         }
         body += `<circle class="graph-node" cx="${A[0]}" cy="${A[1]}" r="9" fill="${stroke}"/>`;
+      } else if (pattern === "prism") {
+        // Triangular prism K3 □ K2: 6 vertices, 9 edges, integral spectrum {3, 1, 0, 0, -2, -2}
+        const outer = [];
+        const inner = [];
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+          outer.push([160 + Math.cos(a) * 60, 88 + Math.sin(a) * 60]);
+          inner.push([160 + Math.cos(a) * 28, 88 + Math.sin(a) * 28]);
+        }
+        for (let i = 0; i < 3; i++) {
+          const n = (i + 1) % 3;
+          body += `<line class="graph-edge" x1="${outer[i][0].toFixed(1)}" y1="${outer[i][1].toFixed(1)}" x2="${outer[n][0].toFixed(1)}" y2="${outer[n][1].toFixed(1)}" stroke="${edge}" stroke-width="2.2"/>`;
+          body += `<line class="graph-edge" x1="${inner[i][0].toFixed(1)}" y1="${inner[i][1].toFixed(1)}" x2="${inner[n][0].toFixed(1)}" y2="${inner[n][1].toFixed(1)}" stroke="${stroke}" stroke-width="2.2"/>`;
+          body += `<line class="graph-edge" x1="${outer[i][0].toFixed(1)}" y1="${outer[i][1].toFixed(1)}" x2="${inner[i][0].toFixed(1)}" y2="${inner[i][1].toFixed(1)}" stroke="${edge}" stroke-width="2"/>`;
+        }
+        for (const [x, y] of outer) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${node}"/>`;
+        for (const [x, y] of inner) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${stroke}"/>`;
+        body += `<text x="160" y="170" text-anchor="middle" fill="#ff9000" font-size="10.5" font-family="monospace">λ ∈ {3, 1, 0, 0, -2, -2}</text>`;
+      } else if (pattern === "c6_integral") {
+        // Hexagon C6: largest integral cycle, spectrum {2, 1, 1, -1, -1, -2}
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI * 2) / 6 - Math.PI / 2;
+          pts.push([160 + Math.cos(a) * 56, 84 + Math.sin(a) * 56]);
+        }
+        body += `<circle cx="160" cy="84" r="30" fill="none" stroke="#2c2c2c" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+        for (let i = 0; i < 6; i++) {
+          const n = (i + 1) % 6;
+          body += `<line class="graph-edge" x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[n][0].toFixed(1)}" y2="${pts[n][1].toFixed(1)}" stroke="${stroke}" stroke-width="2.6"/>`;
+        }
+        for (const [x, y] of pts) body += `<circle class="graph-node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${node}"/>`;
+        body += `<text x="160" y="170" text-anchor="middle" fill="#ff9000" font-size="10.5" font-family="monospace">λ ∈ {2, 1, 1, -1, -1, -2}</text>`;
+      } else if (pattern === "cospectral_saltire") {
+        // Saltire pair: K1,4 vs C4 ∪ K1 (both share spectrum {2, 0, 0, 0, -2})
+        body += `<line x1="160" y1="20" x2="160" y2="150" stroke="#333" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+        const center = [80, 86];
+        const leaves = [[42, 48], [118, 48], [118, 124], [42, 124]];
+        for (const [x, y] of leaves) {
+          body += `<line class="graph-edge" x1="${center[0]}" y1="${center[1]}" x2="${x}" y2="${y}" stroke="${stroke}" stroke-width="2.3"/>`;
+        }
+        body += `<circle class="graph-node" cx="${center[0]}" cy="${center[1]}" r="7.5" fill="${stroke}"/>`;
+        for (const [x, y] of leaves) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="6.5" fill="${node}"/>`;
+
+        const sq = [[202, 52], [258, 52], [258, 108], [202, 108]];
+        for (let i = 0; i < 4; i++) {
+          const n = (i + 1) % 4;
+          body += `<line class="graph-edge" x1="${sq[i][0]}" y1="${sq[i][1]}" x2="${sq[n][0]}" y2="${sq[n][1]}" stroke="${stroke}" stroke-width="2.3"/>`;
+        }
+        for (const [x, y] of sq) body += `<circle class="graph-node" cx="${x}" cy="${y}" r="6.5" fill="${node}"/>`;
+        body += `<circle cx="288" cy="132" r="11" fill="none" stroke="#555" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+        body += `<circle class="graph-node" cx="288" cy="132" r="6.5" fill="${stroke}"/>`;
+        body += `<text x="160" y="170" text-anchor="middle" fill="#ff9000" font-size="10" font-family="monospace">K1,4 ≢ C4 ∪ K1  |  λ = {2, 0³, -2}</text>`;
+      } else if (pattern === "cospectral_trees") {
+        // Collatz–Sinogowitz 8-vertex cospectral trees: both satisfy λ⁴(λ⁴ - 7λ² + 9) = 0
+        body += `<line x1="160" y1="20" x2="160" y2="150" stroke="#333" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+        const nodesL = [[58, 86], [90, 86], [24, 52], [24, 120], [58, 42], [58, 130], [118, 86], [144, 86]];
+        const edgesL = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 6], [6, 7]];
+        for (const [a, b] of edgesL) {
+          body += `<line class="graph-edge" x1="${nodesL[a][0]}" y1="${nodesL[a][1]}" x2="${nodesL[b][0]}" y2="${nodesL[b][1]}" stroke="${stroke}" stroke-width="2.1"/>`;
+        }
+        nodesL.forEach(([x, y], idx) => {
+          body += `<circle class="graph-node" cx="${x}" cy="${y}" r="6" fill="${idx === 0 ? stroke : node}"/>`;
+        });
+
+        const nodesR = [[216, 86], [264, 86], [184, 50], [178, 86], [184, 122], [296, 50], [302, 86], [296, 122]];
+        const edgesR = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [1, 7]];
+        for (const [a, b] of edgesR) {
+          body += `<line class="graph-edge" x1="${nodesR[a][0]}" y1="${nodesR[a][1]}" x2="${nodesR[b][0]}" y2="${nodesR[b][1]}" stroke="${stroke}" stroke-width="2.1"/>`;
+        }
+        nodesR.forEach(([x, y], idx) => {
+          body += `<circle class="graph-node" cx="${x}" cy="${y}" r="6" fill="${idx === 0 || idx === 1 ? stroke : node}"/>`;
+        });
+        body += `<text x="160" y="170" text-anchor="middle" fill="#ff9000" font-size="10" font-family="monospace">T1 ≢ T2  |  λ⁴(λ⁴ − 7λ² + 9) = 0</text>`;
       }
 
       return `
